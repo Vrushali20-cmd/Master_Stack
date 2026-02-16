@@ -1,0 +1,13 @@
+# Ignore Backend Secrets
+backend/.env
+
+# Ignore Dependencies in both folders
+backend/node_modules/
+frontend/node_modules/
+
+# Ignore Frontend Build files
+frontend/dist/
+frontend/build/
+
+# OS specific files
+.DS_Store
