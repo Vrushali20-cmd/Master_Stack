@@ -1,8 +1,21 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 
 const Home = () => {
+  // --- KEEPING YOUR ORIGINAL STATE ---
   const [activeFAQ, setActiveFAQ] = useState(null);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [user, setUser] = useState(null);
+
+  // --- LOGIC TO CHECK AUTH ---
+  useEffect(() => {
+    const token = localStorage.getItem("accessToken");
+    const userData = JSON.parse(localStorage.getItem("userInfo"));
+    if (token) {
+      setIsLoggedIn(true);
+      setUser(userData);
+    }
+  }, []);
 
   const faqs = [
     {
@@ -19,7 +32,51 @@ const Home = () => {
     },
   ];
 
-  return (
+  // --- NEW MEMBER VIEW (ONLY SEEN WHEN LOGGED IN) ---
+  const MemberView = () => (
+    <div className="dashboard-container">
+      <div className="dash-header">
+        <span className="breadcrumb">
+          SYSTEM &gt; ARCHITECT &gt; SESSION_ACTIVE
+        </span>
+        <h1>
+          Welcome back, <span className="highlight">{user?.name}</span>
+        </h1>
+        <div className="status-row">
+          <span className="tier-tag">{user?.tier || "Explorer"}</span>
+          <span className="online-indicator">
+            <span className="status-dot"></span> Secure Connection
+          </span>
+        </div>
+      </div>
+
+      <section className="roadmap-section">
+        <h2 className="section-title">Your Active Mastery Path</h2>
+        <div className="roadmap-grid">
+          <div className="roadmap-item active">
+            <div className="roadmap-dot"></div>
+            <div className="roadmap-content">
+              <h3>Current: Database & Schema Engineering</h3>
+              <p>
+                You are currently mastering MongoDB Compass & Mongoose
+                validation logic.
+              </p>
+              <Link
+                to="/docs"
+                className="btn-nav-primary"
+                style={{ marginTop: "15px", display: "inline-block" }}
+              >
+                Resume Lesson
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+
+  // --- YOUR ORIGINAL CODE (GUEST VIEW) ---
+  const GuestView = () => (
     <div className="home-container">
       {/* --- 1. HERO SECTION --- */}
       <section className="hero-section">
@@ -82,7 +139,7 @@ const Home = () => {
         </div>
       </section>
 
-      {/* --- 3. FEATURE CARDS (Condensed & Information Heavy) --- */}
+      {/* --- 3. FEATURE CARDS --- */}
       <section className="knowledge-section">
         <h2 className="section-title">Core Platform Capabilities</h2>
         <div className="info-grid">
@@ -209,6 +266,13 @@ const protect = async (req, res, next) => {
         </p>
       </footer>
     </div>
+  );
+
+  // --- FINAL RENDER SWITCH ---
+  return (
+    <main>
+      {isLoggedIn ? <MemberView /> : <GuestView />}
+    </main>
   );
 };
 

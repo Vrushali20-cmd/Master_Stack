@@ -24,7 +24,7 @@ exports.protect = async (req, res, next) => {
 
     try {
         // Verify the token using your Access Secret
-        const decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
+        const decoded = jwt.verify(token, process.env.JWT_ACCESS_SECRET);
 
         // Find the user and attach to request object
         // .select('-password') is crucial for security!

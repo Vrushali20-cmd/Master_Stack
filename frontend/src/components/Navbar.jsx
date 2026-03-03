@@ -35,11 +35,21 @@ const Navbar = () => {
         <div className="nav-links">
           {isLoggedIn ? (
             <div className="auth-group">
+              {/* --- NEW: DASHBOARD LINK --- */}
+              <Link
+                to="/dashboard"
+                className="nav-item"
+                style={{ marginRight: "15px" }}
+              >
+                Dashboard
+              </Link>
+
               <div className="user-info">
                 <span className="status-dot"></span>
                 <span className="user-name">{user?.name}</span>
                 <span className="tier-tag">{user?.tier || "Explorer"}</span>
               </div>
+
               <button onClick={handleLogout} className="btn-logout">
                 Logout
               </button>

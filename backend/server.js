@@ -1,35 +1,46 @@
 const express = require('express');
 const dotenv = require('dotenv');
 const cors = require('cors');
+const cookieParser = require('cookie-parser');
 const mongoose = require('mongoose');
-const { errorHandler } = require('./middleware/errorMiddleware');
-const userRoutes = require('./routes/userRoutes'); // ✅ No double declaration, No import
-const authRoutes = require('./routes/authRoutes');
-dotenv.config();
 
+// Route Imports - Matching your filenames exactly
+const { errorHandler } = require('./middleware/errorMiddleware');
+const userRoutes = require('./routes/userRoutes'); 
+const authRoutes = require('./routes/authRoutes');
+const progressRoutes = require('./routes/progressRoutes'); // ✅ Fixed Filename
+
+dotenv.config();
 const app = express();
 
-// Middleware
-app.use(express.json());
-app.use(cors());
+// --- 1. MIDDLEWARES (CRITICAL ORDER) ---
+const corsOptions = {
+  origin: 'http://localhost:5173', 
+  credentials: true, 
+  methods: ["GET", "POST", "PUT", "DELETE"],
+  allowedHeaders: ["Content-Type", "Authorization"]
+};
 
-// Routes
+app.use(cors(corsOptions)); 
+app.use(express.json()); // ✅ Must be before routes
+app.use(cookieParser()); 
+
+// --- 2. ROUTES ---
+app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/progress', progressRoutes); // ✅ Mounted correctly
 
-// Basic Route
 app.get('/', (req, res) => {
     res.send("MasterStack API is running perfectly...");
 });
 
-// Custom Error Handler
+// --- 3. ERROR HANDLING ---
 app.use(errorHandler);
 
-app.use('/api/auth', authRoutes);
-
-// Database Connection
+// --- 4. DATABASE & SERVER ---
 mongoose.connect(process.env.MONGO_URI)
-    .then(() => console.log("✅ MongoDB Connected via Compass"))
-    .catch((err) => console.log("❌ Database Connection Error: ", err));
+    .then(() => console.log("✅ MongoDB Connected"))
+    .catch((err) => console.log("❌ DB Connection Error: ", err));
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {

@@ -1,31 +1,38 @@
 import { useState } from "react";
 import API from "../api";
-import { useNavigate, Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState(""); // Replaced alert with UI state
-  const navigate = useNavigate();
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleLogin = async (e) => {
     e.preventDefault();
-    setError(""); // Clear previous errors
+    setError("");
+    setLoading(true);
 
     try {
+      // 1. Send credentials to backend
       const res = await API.post("/auth/login", { email, password });
 
-      // Store Auth Data
+      // 2. Store all Auth Data in LocalStorage
+      // Use "accessToken" for the interceptor and "userInfo" for App.jsx state
       localStorage.setItem("accessToken", res.data.accessToken);
-      // If your backend uses cookies, you don't strictly need this in storage,
-      // but it's good for your Postman lessons!
       localStorage.setItem("refreshToken", res.data.refreshToken);
       localStorage.setItem("userInfo", JSON.stringify(res.data.user));
 
-      navigate("/");
+      // 3. CRITICAL: Force a full page reload to the dashboard
+      // This ensures App.jsx re-reads localStorage and initializes the 'user' state
+      window.location.href = "/dashboard";
     } catch (err) {
-      // Use the error message from the backend middleware we updated
-      setError(err.response?.data?.message || "Invalid Identity Credentials");
+      setLoading(false);
+      // Capture the specific error message from your backend middleware
+      setError(
+        err.response?.data?.message ||
+          "Access Denied: Invalid Identity Credentials",
+      );
     }
   };
 
@@ -37,16 +44,28 @@ const Login = () => {
           <h2>Verify Identity</h2>
         </div>
 
-        {/* Dynamic Error Message */}
-        {error && <div className="auth-error">{error}</div>}
+        {/* Show error message if login fails */}
+        {error && (
+          <div
+            className="auth-error"
+            style={{
+              color: "#ff4b2b",
+              marginBottom: "15px",
+              fontSize: "0.9rem",
+            }}
+          >
+            {error}
+          </div>
+        )}
 
         <form onSubmit={handleLogin} className="auth-form">
           <div className="input-group">
             <label>Developer Email</label>
             <input
               type="email"
-              placeholder="admin@stack.com"
+              placeholder="architect@stack.com"
               required
+              value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
@@ -57,12 +76,17 @@ const Login = () => {
               type="password"
               placeholder="••••••••"
               required
+              value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
 
-          <button type="submit" className="btn btn-primary w-100">
-            Grant Access
+          <button
+            type="submit"
+            className="btn btn-primary w-100"
+            disabled={loading}
+          >
+            {loading ? "Verifying..." : "Grant Access"}
           </button>
         </form>
 
